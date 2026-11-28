@@ -45,6 +45,52 @@ export const SUPPORTED_CITIES: CityLocation[] = [
     populationTier: 'Tech Hub Metro (14M+)',
     typicalAqiRange: [60, 140],
   },
+  {
+    id: 'pune',
+    name: 'Pune',
+    state: 'Maharashtra',
+    country: 'India',
+    latitude: 18.5204,
+    longitude: 73.8567,
+    cpcbStation: 'Shivajinagar / Karve Road CAAQMS',
+    populationTier: 'Tier 1 Metro (7.5M+)',
+    typicalAqiRange: [90, 190],
+  },
+  {
+    id: 'hyderabad',
+    name: 'Hyderabad',
+    state: 'Telangana',
+    country: 'India',
+    latitude: 17.3850,
+    longitude: 78.4867,
+    cpcbStation: 'Sanathnagar / Zoo Park CAAQMS',
+    populationTier: 'Tier 1 Metro (10.5M+)',
+    typicalAqiRange: [80, 185],
+  },
+  {
+    id: 'kolkata',
+    name: 'Kolkata',
+    state: 'West Bengal',
+    country: 'India',
+    latitude: 22.5726,
+    longitude: 88.3639,
+    cpcbStation: 'Victoria Memorial / Rabindra Bharati CAAQMS',
+    populationTier: 'Mega City (15M+)',
+    typicalAqiRange: [140, 310],
+  },
+  {
+    id: 'chennai',
+    name: 'Chennai',
+    state: 'Tamil Nadu',
+    country: 'India',
+    latitude: 13.0827,
+    longitude: 80.2707,
+    cpcbStation: 'Alandur / Manali CAAQMS',
+    populationTier: 'Tier 1 Coastal Metro (11M+)',
+    typicalAqiRange: [65, 150],
+  },
 ];
+
+export const PRESET_CITIES = SUPPORTED_CITIES.slice(0, 4); // Delhi, Mumbai, Nashik, Bengaluru
 
 export const DEFAULT_CITY = SUPPORTED_CITIES[0]; // Delhi NCR

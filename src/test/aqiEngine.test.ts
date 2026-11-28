@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateSubIndex, calculateUsEpaAqi, getAqiCategory, determineNextBestAction } from '../services/aqiEngine';
+import { calculateSubIndex, calculateUsEpaAqi, getAqiCategory, getCategoryBadgeClasses, determineNextBestAction } from '../services/aqiEngine';
 import { PollutantDetail } from '../types/airQuality';
 
 describe('aqiEngine - CPCB NAQI & EPA calculations', () => {
@@ -22,11 +22,29 @@ describe('aqiEngine - CPCB NAQI & EPA calculations', () => {
 
   it('assigns correct categorical labels to AQI brackets', () => {
     expect(getAqiCategory(40)).toBe('Good');
-    expect(getAqiCategory(80)).toBe('Satisfactory');
-    expect(getAqiCategory(160)).toBe('Moderate');
-    expect(getAqiCategory(250)).toBe('Poor');
-    expect(getAqiCategory(350)).toBe('Very Poor');
-    expect(getAqiCategory(450)).toBe('Severe');
+    expect(getAqiCategory(50)).toBe('Good');
+    expect(getAqiCategory(51)).toBe('Satisfactory');
+    expect(getAqiCategory(100)).toBe('Satisfactory');
+    expect(getAqiCategory(101)).toBe('Moderate');
+    expect(getAqiCategory(200)).toBe('Moderate');
+    expect(getAqiCategory(201)).toBe('Poor');
+    expect(getAqiCategory(300)).toBe('Poor');
+    expect(getAqiCategory(301)).toBe('Very Poor');
+    expect(getAqiCategory(400)).toBe('Very Poor');
+    expect(getAqiCategory(401)).toBe('Severe');
+    expect(getAqiCategory(500)).toBe('Severe');
+  });
+
+  it('provides matching badge styling classes across all AQI categories', () => {
+    const categories = ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very Poor', 'Severe'] as const;
+    categories.forEach(cat => {
+      const classes = getCategoryBadgeClasses(cat);
+      expect(classes.bg).toBeDefined();
+      expect(classes.text).toBeDefined();
+      expect(classes.border).toBeDefined();
+      expect(classes.accent).toBeDefined();
+      expect(classes.indicator).toBeDefined();
+    });
   });
 
   it('generates high-vulnerability recommendations when AQI is severe', () => {

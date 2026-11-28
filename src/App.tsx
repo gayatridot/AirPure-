@@ -1,5 +1,6 @@
 import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
 import { ApiKeyModal } from './components/common/ApiKeyModal';
@@ -24,27 +25,29 @@ const MainContent: React.FC = () => {
 
 export function App() {
   return (
-    <AppProvider>
-      <div className="min-h-screen flex flex-col bg-surface-offwhite text-text-dark font-sans selection:bg-mint-accent selection:text-forest-deep">
-        {/* Skip to Main Content Link for WCAG Accessibility */}
-        <a 
-          href="#main-content" 
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-forest-deep focus:text-white focus:rounded-xl focus:shadow-elevated"
-        >
-          Skip to main content
-        </a>
+    <ErrorBoundary>
+      <AppProvider>
+        <div className="min-h-screen flex flex-col bg-surface-offwhite text-text-dark font-sans selection:bg-mint-accent selection:text-forest-deep">
+          {/* Skip to Main Content Link for WCAG Accessibility */}
+          <a 
+            href="#main-content" 
+            className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-forest-deep focus:text-white focus:rounded-xl focus:shadow-elevated"
+          >
+            Skip to main content
+          </a>
 
-        <Header />
-        
-        <div id="main-content" tabIndex={-1} className="outline-none flex-1 flex flex-col">
-          <MainContent />
+          <Header />
+          
+          <div id="main-content" tabIndex={-1} className="outline-none flex-1 flex flex-col">
+            <MainContent />
+          </div>
+
+          <Footer />
+          <ApiKeyModal />
+          <ToastContainer />
         </div>
-
-        <Footer />
-        <ApiKeyModal />
-        <ToastContainer />
-      </div>
-    </AppProvider>
+      </AppProvider>
+    </ErrorBoundary>
   );
 }
 

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { generateFormalComplaint } from '../../services/complaintEngine';
 import { RtiTemplateModal } from './RtiTemplateModal';
@@ -57,22 +57,16 @@ ____________________________________
 ${complaintData.signatoryPlaceholder}`;
   }, [complaintData]);
 
-  const [customText, setCustomText] = useState(defaultLetterText);
-
-  // Synchronize when complaintData changes (unless user is actively typing in edit mode)
-  useEffect(() => {
-    if (!isEditing) {
-      setCustomText(defaultLetterText);
-    }
-  }, [defaultLetterText, isEditing]);
+  const [editedText, setEditedText] = useState<string | null>(null);
+  const activeText = editedText !== null ? editedText : defaultLetterText;
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(customText);
+    navigator.clipboard.writeText(activeText);
     showToast('Formal complaint letter copied to clipboard!', 'success');
   };
 
   const handleDownloadTxt = () => {
-    const blob = new Blob([customText], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([activeText], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -98,6 +92,7 @@ ${complaintData.signatoryPlaceholder}`;
       citizenContact: '',
       citizenAddress: '',
     });
+    setEditedText(null);
     setIsEditing(false);
     showToast('Form and letter cleared to blank template.', 'info');
   };
@@ -174,14 +169,14 @@ ${complaintData.signatoryPlaceholder}`;
         {isEditing ? (
           <textarea
             rows={18}
-            value={customText}
-            onChange={(e) => setCustomText(e.target.value)}
+            value={activeText}
+            onChange={(e) => setEditedText(e.target.value)}
             className="w-full bg-white p-4 rounded-xl border border-mint-accent font-mono text-xs text-forest-deep leading-relaxed focus:outline-none resize-y"
             aria-label="Editable Complaint Letter Text"
           />
         ) : (
           <pre className="whitespace-pre-wrap font-mono text-xs text-forest-deep overflow-x-auto selection:bg-mint-accent selection:text-forest-deep">
-            {customText}
+            {activeText}
           </pre>
         )}
       </div>

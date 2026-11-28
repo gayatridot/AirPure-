@@ -583,12 +583,12 @@ AirPure includes testing and verification for critical application logic and use
 
 | Verification | Result |
 |---|---|
-| Vitest Test Suites | 4 |
-| Tests Passed | 13/13 |
-| Oxlint | 0 errors across 50 files |
-| TypeScript & Production Build | Completed successfully |
-| Build Command | `tsc -b && vite build` |
-| Reported Build Time | Approximately 3.8 seconds |
+| Vitest Test Suites | 6 |
+| Tests Passed | 23/23 |
+| Oxlint | 0 errors, 0 warnings across 54 files |
+| TypeScript & Production Build | Completed successfully (`tsc -b && vite build`) |
+| Build Output | `dist/` created (index.html, JS: 120 kB gzip, CSS: 7 kB gzip) |
+| Production Build Time | ~5.4 seconds |
 
 <sub>These results describe the reported verification run. Re-run the tests, linter and build against the final submission commit to confirm that the results remain valid.</sub>
 

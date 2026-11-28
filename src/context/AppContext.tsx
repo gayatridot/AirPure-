@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useMemo } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import React, { createContext, useState, useEffect, ReactNode, useCallback, useMemo } from 'react';
 import { AirQualityData, CityLocation } from '../types/airQuality';
 import { DEFAULT_CITY } from '../data/cities';
 import { buildFallbackAirQuality, fetchLiveAirQuality } from '../services/airQualityApi';
@@ -16,7 +17,7 @@ export interface ToastMessage {
   message: string;
 }
 
-interface AppContextType {
+export interface AppContextType {
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
   selectedCity: CityLocation;
@@ -53,7 +54,7 @@ interface AppContextType {
   removeToast: (id: string) => void;
 }
 
-const AppContext = createContext<AppContextType | undefined>(undefined);
+export const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const DEFAULT_PROFILE: UserContextProfile = {
   householdType: 'family_kids',
@@ -90,9 +91,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [userProfile, setUserProfile] = useState<UserContextProfile>(DEFAULT_PROFILE);
   const [planRefreshCount, setPlanRefreshCount] = useState<number>(0);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const currentPlan = useMemo(() => {
     if (!airData) return null;
     return generateDeterministicRoutine(userProfile, airData);
+  // planRefreshCount is intentional: forces re-generation when user clicks "Recalculate"
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [airData, userProfile, planRefreshCount]);
 
   // Simulator state
@@ -148,8 +152,29 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, []);
 
   useEffect(() => {
-    loadCityData(selectedCity);
-  }, [selectedCity, loadCityData]);
+    let isCurrent = true;
+    Promise.resolve().then(async () => {
+      if (!isCurrent) return;
+      setIsLoadingAirData(true);
+      try {
+        const data = await fetchLiveAirQuality(selectedCity);
+        if (isCurrent) {
+          setAirData(data);
+          setCivicFormData(prev => ({
+            ...prev,
+            city: selectedCity.name,
+          }));
+        }
+      } finally {
+        if (isCurrent) {
+          setIsLoadingAirData(false);
+        }
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [selectedCity]);
 
   const generateNewPlan = useCallback(() => {
     setPlanRefreshCount(c => c + 1);
@@ -200,10 +225,4 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   );
 };
 
-export const useApp = (): AppContextType => {
-  const context = useContext(AppContext);
-  if (!context) {
-    throw new Error('useApp must be used within an AppProvider');
-  }
-  return context;
-};
+export { useApp } from './useApp';

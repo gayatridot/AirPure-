@@ -19,6 +19,7 @@ export const Modal: React.FC<ModalProps> = ({
   maxWidth = 'lg'
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<Element | null>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -27,8 +28,34 @@ export const Modal: React.FC<ModalProps> = ({
       }
     };
     if (isOpen) {
+      // Store the element that triggered the modal so focus can be returned on close
+      triggerRef.current = document.activeElement;
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
+
+      // Move focus to first focusable element inside the modal
+      const frame = requestAnimationFrame(() => {
+        if (modalRef.current) {
+          const focusable = modalRef.current.querySelector<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          );
+          focusable?.focus();
+        }
+      });
+
+      return () => {
+        cancelAnimationFrame(frame);
+        document.body.style.overflow = 'unset';
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    } else {
+      // Restore focus to the trigger element when modal closes
+      if (triggerRef.current && (triggerRef.current as HTMLElement).focus) {
+        (triggerRef.current as HTMLElement).focus();
+        triggerRef.current = null;
+      }
+      document.body.style.overflow = 'unset';
+      window.removeEventListener('keydown', handleKeyDown);
     }
     return () => {
       document.body.style.overflow = 'unset';
