@@ -14,6 +14,28 @@ describe('aqiEngine - CPCB NAQI & EPA calculations', () => {
     expect(calculateSubIndex(150, 'pm2_5')).toBeGreaterThan(300);
   });
 
+  it('correctly calculates sub-indices for PM10, NO2, SO2, CO and O3', () => {
+    // PM10 (0-50 -> 0-50; 51-100 -> 51-100)
+    expect(calculateSubIndex(50, 'pm10')).toBe(50);
+    expect(calculateSubIndex(100, 'pm10')).toBe(100);
+
+    // NO2 (0-40 -> 0-50)
+    expect(calculateSubIndex(40, 'no2')).toBe(50);
+
+    // SO2 (0-40 -> 0-50)
+    expect(calculateSubIndex(40, 'so2')).toBe(50);
+
+    // CO in mg/m3 (0-1.0 -> 0-50)
+    expect(calculateSubIndex(1.0, 'co')).toBe(50);
+
+    // O3 (0-50 -> 0-50)
+    expect(calculateSubIndex(50, 'o3')).toBe(50);
+
+    // Edge cases: 0 or negative concentration
+    expect(calculateSubIndex(0, 'pm2_5')).toBe(0);
+    expect(calculateSubIndex(-5, 'pm2_5')).toBe(0);
+  });
+
   it('correctly calculates US EPA AQI for PM2.5', () => {
     expect(calculateUsEpaAqi(10)).toBeLessThanOrEqual(50);
     expect(calculateUsEpaAqi(35)).toBeGreaterThan(50);

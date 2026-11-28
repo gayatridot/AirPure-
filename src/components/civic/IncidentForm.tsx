@@ -32,11 +32,12 @@ export const IncidentForm: React.FC = () => {
         {/* Row 1: City & Locality */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
+            <label htmlFor="incident-city" className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
               City / Urban District *
             </label>
             <div className="relative">
               <input
+                id="incident-city"
                 type="text"
                 required
                 value={civicFormData.city}
@@ -48,10 +49,11 @@ export const IncidentForm: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
+            <label htmlFor="incident-locality" className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
               Locality / Ward / Industrial Area *
             </label>
             <input
+              id="incident-locality"
               type="text"
               required
               value={civicFormData.locality}
@@ -64,10 +66,11 @@ export const IncidentForm: React.FC = () => {
 
         {/* Specific Landmark */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
+          <label htmlFor="incident-landmark" className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
             Specific Landmark or GPS Cross-Street
           </label>
           <input
+            id="incident-landmark"
             type="text"
             value={civicFormData.landmark}
             onChange={(e) => handleInputChange('landmark', e.target.value)}
@@ -79,10 +82,11 @@ export const IncidentForm: React.FC = () => {
         {/* Row 2: Date & Time */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
+            <label htmlFor="incident-date" className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
               Date Observed *
             </label>
             <input
+              id="incident-date"
               type="date"
               required
               value={civicFormData.dateObserved}
@@ -92,10 +96,11 @@ export const IncidentForm: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
+            <label htmlFor="incident-time" className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
               Approximate Time Observed
             </label>
             <input
+              id="incident-time"
               type="time"
               value={civicFormData.timeObserved}
               onChange={(e) => handleInputChange('timeObserved', e.target.value)}
@@ -106,10 +111,11 @@ export const IncidentForm: React.FC = () => {
 
         {/* Detailed Observation Description */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
+          <label htmlFor="incident-description" className="block text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
             Detailed Incident Description &amp; Visual Appearance *
           </label>
           <textarea
+            id="incident-description"
             rows={3}
             required
             value={civicFormData.detailedDescription}
@@ -121,11 +127,12 @@ export const IncidentForm: React.FC = () => {
 
         {/* Evidence Description */}
         <div>
-          <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
+          <label htmlFor="incident-evidence" className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
             <Camera className="w-3.5 h-3.5 text-mint-accent" />
             <span>Documented Photographic / Video Evidence</span>
           </label>
           <input
+            id="incident-evidence"
             type="text"
             value={civicFormData.evidenceNotes}
             onChange={(e) => handleInputChange('evidenceNotes', e.target.value)}
@@ -137,11 +144,12 @@ export const IncidentForm: React.FC = () => {
         {/* Row 3: Authority Routing & Request Type */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
           <div>
-            <label className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
+            <label htmlFor="incident-authority" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
               <Shield className="w-3.5 h-3.5 text-mint-accent" />
               <span>Target Statutory Authority</span>
             </label>
             <select
+              id="incident-authority"
               value={civicFormData.authority}
               onChange={(e) => handleInputChange('authority', e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-mint-border bg-surface-offwhite text-forest-deep font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-mint-accent"
@@ -158,11 +166,12 @@ export const IncidentForm: React.FC = () => {
           </div>
 
           <div>
-            <label className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
+            <label htmlFor="incident-request" className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-forest-deep mb-1.5">
               <HelpCircle className="w-3.5 h-3.5 text-mint-accent" />
               <span>Statutory Action Requested</span>
             </label>
             <select
+              id="incident-request"
               value={civicFormData.requestType}
               onChange={(e) => handleInputChange('requestType', e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-mint-border bg-surface-offwhite text-forest-deep font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-mint-accent"
@@ -182,10 +191,11 @@ export const IncidentForm: React.FC = () => {
         {/* Citizen Info (Optional / Pseudonymous) */}
         <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-text-dim mb-1.5">
+            <label htmlFor="incident-citizen-name" className="block text-[11px] font-bold uppercase tracking-wider text-text-dim mb-1.5">
               Complainant / RWA Name (Optional)
             </label>
             <input
+              id="incident-citizen-name"
               type="text"
               value={civicFormData.citizenName}
               onChange={(e) => handleInputChange('citizenName', e.target.value)}
@@ -195,10 +205,11 @@ export const IncidentForm: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-text-dim mb-1.5">
+            <label htmlFor="incident-citizen-contact" className="block text-[11px] font-bold uppercase tracking-wider text-text-dim mb-1.5">
               Contact Email / Phone for Notice Receipt (Optional)
             </label>
             <input
+              id="incident-citizen-contact"
               type="text"
               value={civicFormData.citizenContact}
               onChange={(e) => handleInputChange('citizenContact', e.target.value)}

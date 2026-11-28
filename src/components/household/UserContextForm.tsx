@@ -81,11 +81,12 @@ export const UserContextForm: React.FC = () => {
 
         {/* 2. Household Profile */}
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest-deep mb-2.5">
+          <label htmlFor="household-sensitivity-select" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest-deep mb-2.5">
             <Users className="w-3.5 h-3.5 text-mint-accent" />
             <span>Household Sensitivity</span>
           </label>
           <select
+            id="household-sensitivity-select"
             value={userProfile.householdType}
             onChange={(e) => handleHouseholdChange(e.target.value as HouseholdType)}
             className="w-full px-3.5 py-2.5 rounded-xl border border-mint-border bg-surface-offwhite text-xs font-medium text-forest-deep focus:outline-none focus:ring-2 focus:ring-mint-accent focus:bg-white transition-all"
@@ -106,12 +107,13 @@ export const UserContextForm: React.FC = () => {
 
         {/* 3. Transport & Cooking Fuel */}
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest-deep mb-2.5">
+          <label htmlFor="transport-mode-select" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest-deep mb-2.5">
             <Car className="w-3.5 h-3.5 text-mint-accent" />
             <span>Primary Commute &amp; Fuel</span>
           </label>
           <div className="space-y-2">
             <select
+              id="transport-mode-select"
               value={userProfile.transportMode}
               onChange={(e) => handleTransportChange(e.target.value as TransportMode)}
               className="w-full px-3.5 py-2 rounded-xl border border-mint-border bg-surface-offwhite text-xs font-medium text-forest-deep focus:outline-none focus:ring-2 focus:ring-mint-accent focus:bg-white transition-all"
@@ -123,7 +125,11 @@ export const UserContextForm: React.FC = () => {
               <option value="active_cycling">Walking / Cycling</option>
             </select>
 
+            <label htmlFor="cooking-fuel-select" className="sr-only">
+              Cooking Fuel Selection
+            </label>
             <select
+              id="cooking-fuel-select"
               value={userProfile.cookingFuel}
               onChange={(e) => handleFuelChange(e.target.value as CookingFuel)}
               className="w-full px-3.5 py-2 rounded-xl border border-mint-border bg-surface-offwhite text-xs font-medium text-forest-deep focus:outline-none focus:ring-2 focus:ring-mint-accent focus:bg-white transition-all"

@@ -1,60 +1,18 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useState, useEffect, ReactNode, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, ReactNode, useCallback, useMemo } from 'react';
 import { AirQualityData, CityLocation } from '../types/airQuality';
 import { DEFAULT_CITY } from '../data/cities';
 import { buildFallbackAirQuality, fetchLiveAirQuality } from '../services/airQualityApi';
-import { PolicyInterventions, SimulationResult } from '../types/simulation';
+import { PolicyInterventions } from '../types/simulation';
 import { calculateSimulation, DEFAULT_POLICY_INTERVENTIONS } from '../services/simulatorEngine';
-import { GeneratedAirPlan, UserContextProfile } from '../types/plan';
+import { UserContextProfile } from '../types/plan';
 import { generateDeterministicRoutine } from '../services/routineEngine';
 import { CivicReportFormData } from '../types/civic';
+import { AppContext } from './AppContextBase';
+import { AppContextType, NavTab, ToastMessage } from './AppContextTypes';
 
-export type NavTab = 'overview' | 'plan' | 'simulation' | 'civic';
-
-export interface ToastMessage {
-  id: string;
-  type: 'success' | 'info' | 'warning' | 'error';
-  message: string;
-}
-
-export interface AppContextType {
-  activeTab: NavTab;
-  setActiveTab: (tab: NavTab) => void;
-  selectedCity: CityLocation;
-  setSelectedCity: (city: CityLocation) => void;
-  airData: AirQualityData | null;
-  isLoadingAirData: boolean;
-  refreshAirData: () => Promise<void>;
-  
-  // Household Plan state
-  userProfile: UserContextProfile;
-  setUserProfile: React.Dispatch<React.SetStateAction<UserContextProfile>>;
-  currentPlan: GeneratedAirPlan | null;
-  generateNewPlan: () => void;
-
-  // Simulator state
-  policyControls: PolicyInterventions;
-  setPolicyControls: React.Dispatch<React.SetStateAction<PolicyInterventions>>;
-  simulationResult: SimulationResult | null;
-  resetSimulation: () => void;
-
-  // Civic state
-  civicFormData: CivicReportFormData;
-  setCivicFormData: React.Dispatch<React.SetStateAction<CivicReportFormData>>;
-
-  // AI Configuration Modal & Key
-  geminiApiKey: string;
-  setGeminiApiKey: (key: string) => void;
-  isAiModalOpen: boolean;
-  setIsAiModalOpen: (open: boolean) => void;
-
-  // Toasts
-  toasts: ToastMessage[];
-  showToast: (message: string, type?: ToastMessage['type']) => void;
-  removeToast: (id: string) => void;
-}
-
-export const AppContext = createContext<AppContextType | undefined>(undefined);
+export type { NavTab, ToastMessage, AppContextType };
+export { AppContext };
 
 const DEFAULT_PROFILE: UserContextProfile = {
   householdType: 'family_kids',

@@ -49,7 +49,7 @@ export const ApiKeyModal: React.FC = () => {
 
         {/* Gemini API Key Input */}
         <div>
-          <label className="block text-xs font-bold text-forest-deep uppercase tracking-wider mb-2">
+          <label htmlFor="gemini-api-key-input" className="block text-xs font-bold text-forest-deep uppercase tracking-wider mb-2">
             Optional Google Gemini API Key
           </label>
           <div className="relative">
@@ -57,6 +57,7 @@ export const ApiKeyModal: React.FC = () => {
               <Key className="w-4 h-4 text-text-dim" />
             </div>
             <input
+              id="gemini-api-key-input"
               type="password"
               value={inputKey}
               onChange={(e) => setInputKey(e.target.value)}

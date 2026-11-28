@@ -44,6 +44,31 @@ describe('simulatorEngine - Environmental Source Apportionment Modeling', () => 
     expect(weakResult.governanceMultiplier).toBe(0.55);
   });
 
+  it('handles extreme intervention boundaries gracefully', () => {
+    const zeroInterventions = {
+      industrialScrubbers: 0,
+      zeroWasteBurning: 0,
+      urbanForestBuffer: 0,
+      transparentGovernance: false,
+    };
+    const maxInterventions = {
+      industrialScrubbers: 100,
+      zeroWasteBurning: 100,
+      urbanForestBuffer: 100,
+      transparentGovernance: true,
+    };
+
+    const zeroResult = calculateSimulation(baselineAqi, zeroInterventions);
+    expect(zeroResult.aqiDelta).toBe(0);
+    expect(zeroResult.projectedAqi).toBe(baselineAqi);
+    expect(zeroResult.policyScore).toBe(0);
+
+    const maxResult = calculateSimulation(baselineAqi, maxInterventions);
+    expect(maxResult.projectedAqi).toBeLessThan(baselineAqi);
+    expect(maxResult.policyScore).toBe(100);
+    expect(maxResult.annualPrematureDeathsAverted).toBeGreaterThan(0);
+  });
+
   it('generates a valid structured AI policy brief', () => {
     const sim = calculateSimulation(baselineAqi, DEFAULT_POLICY_INTERVENTIONS);
     const brief = generatePolicyBrief('Delhi NCR', sim, DEFAULT_POLICY_INTERVENTIONS);
