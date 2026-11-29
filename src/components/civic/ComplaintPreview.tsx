@@ -110,7 +110,7 @@ ${complaintData.signatoryPlaceholder}`;
             Generated Official Complaint Letter
           </h3>
           <p className="text-xs text-text-muted mt-0.5">
-            Cites verified provisions under the Air Act 1981 and CrPC 133. Fully editable prior to export.
+            Cites relevant provisions under the Air Act 1981 and Section 152 of Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023 (formerly CrPC 133), as applicable. Fully editable prior to export.
           </p>
         </div>
 

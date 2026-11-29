@@ -1,12 +1,19 @@
 import { AiPolicyBrief, GovernancePillar, InterventionImpact, PolicyInterventions, SimulationResult } from '../types/simulation';
 import { getAqiCategory } from './aqiEngine';
 
-// Source Apportionment Coefficients derived from peer-reviewed CPCB/TERI/IIT Kanpur Urban Air Studies
-// Baseline percentage contribution of urban sectors to ground-level PM2.5 in Indian cities:
-// - Industrial Point Sources & Stack Emissions: ~28%
-// - Municipal Solid Waste (MSW) Open Burning & Landfill Fires: ~18%
-// - Fugitive Dust & Biogenic Lack of Vegetation Buffers: ~16%
-// - Vehicular & Transboundary Regional Baseline: ~38%
+// Source Apportionment Assumptions & Parametric Formula Documentation:
+// Baseline sector weights derived from peer-reviewed CPCB / TERI / IIT Kanpur urban air archetypes:
+// - Industrial Point Sources & Stack Emissions: ~28% of ground-level PM2.5 burden (max technical scrubber capture: ~75%)
+// - Municipal Solid Waste (MSW) Open Burning: ~18% of ground-level PM2.5 burden (max zero-burn capture: ~85%)
+// - Fugitive Dust & Biogenic Lack of Canopy: ~14% of ground-level PM2.5 burden (max foliar dry deposition: ~40%)
+// - Vehicular & Regional Transboundary Background: ~40% (unmodelled background constant)
+//
+// Governance Multiplier:
+// Strict/Transparent enforcement = 1.0 (full realized policy execution)
+// Weak/Compromised governance = 0.55 (reflecting ~45% field evasion, delayed notices, and regulatory capture)
+//
+// NOTE: Outputs are illustrative scenario models for decision-support and policy exploration,
+// not validated epidemiological forecasts, measured emissions inventories, or established economic credits.
 const WEIGHTS = {
   industrial: 0.28,
   wasteBurning: 0.18,
@@ -20,83 +27,101 @@ export const DEFAULT_POLICY_INTERVENTIONS: PolicyInterventions = {
   transparentGovernance: false // Default baseline status
 };
 
+/** Clamp a numeric value to [min, max], treating non-finite values as the fallback. */
+function clampFinite(value: number, min: number, max: number, fallback: number): number {
+  return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+}
+
 export function calculateSimulation(
   baselineAqi: number,
   interventions: PolicyInterventions
 ): SimulationResult {
-  // Governance multiplier:
-  // When governance is weak/corrupt, field inspections are evaded, CEMS data is tampered with,
-  // and real-world efficacy drops by ~45% (multiplier 0.55).
-  // When transparent anti-corruption governance is active, whistleblower protection and automated
-  // tamper-proof IoT auditing achieve full 100% policy efficacy (multiplier 1.0).
+  // Guard against invalid, non-finite, or negative baseline inputs
+  const safeBaseline = Number.isFinite(baselineAqi) && baselineAqi > 0 ? baselineAqi : 0;
+
+  // Normalize intervention sliders to [0, 100]; non-finite values fall back to 0
+  const safeIndustrial = clampFinite(interventions.industrialScrubbers, 0, 100, 0);
+  const safeWaste = clampFinite(interventions.zeroWasteBurning, 0, 100, 0);
+  const safeForest = clampFinite(interventions.urbanForestBuffer, 0, 100, 0);
+
+  // Governance multiplier represents implementation fidelity
   const governanceMultiplier = interventions.transparentGovernance ? 1.0 : 0.55;
 
   // Maximum potential fractional reduction for each sector when taken to 100%:
-  const maxIndustrialRed = baselineAqi * WEIGHTS.industrial * 0.75; // scrubbers eliminate up to 75% of industrial stack burden
-  const maxWasteRed = baselineAqi * WEIGHTS.wasteBurning * 0.85;      // zero waste burning eliminates 85% of waste smoke
-  const maxForestRed = baselineAqi * WEIGHTS.urbanForest * 0.40;     // canopy buffers deposit & filter ~40% of ambient dust
+  const maxIndustrialRed = safeBaseline * WEIGHTS.industrial * 0.75;
+  const maxWasteRed = safeBaseline * WEIGHTS.wasteBurning * 0.85;
+  const maxForestRed = safeBaseline * WEIGHTS.urbanForest * 0.40;
 
-  // Calculate delta reductions for each policy
-  const indRed = (interventions.industrialScrubbers / 100) * maxIndustrialRed * governanceMultiplier;
-  const wasteRed = (interventions.zeroWasteBurning / 100) * maxWasteRed * governanceMultiplier;
-  const forestRed = (interventions.urbanForestBuffer / 100) * maxForestRed * governanceMultiplier;
+  // Calculate delta reductions for each policy lever (using normalized inputs)
+  const indRed = (safeIndustrial / 100) * maxIndustrialRed * governanceMultiplier;
+  const wasteRed = (safeWaste / 100) * maxWasteRed * governanceMultiplier;
+  const forestRed = (safeForest / 100) * maxForestRed * governanceMultiplier;
 
-  const totalAqiDelta = Math.min(baselineAqi - 35, indRed + wasteRed + forestRed);
-  const projectedAqi = Math.max(30, Math.round(baselineAqi - totalAqiDelta));
-  const percentageReduction = Math.round((totalAqiDelta / baselineAqi) * 100);
+  const rawReduction = indRed + wasteRed + forestRed;
+
+  // Cap total reduction so projected AQI never drops below floor (30) and delta is never negative
+  // Apply the projection floor only when the baseline is at or above 30.
+  // For baselines below 30, no reduction is modeled and the baseline is preserved.
+  const maxPossibleReduction = safeBaseline >= 30
+    ? safeBaseline - 30
+    : 0;
+
+  const totalAqiDelta = Math.max(
+    0,
+    Math.min(maxPossibleReduction, rawReduction)
+  );
+
+  const projectedAqi = safeBaseline < 30
+    ? safeBaseline
+    : Math.max(30, Math.round(safeBaseline - totalAqiDelta));
+
+
+  const percentageReduction = safeBaseline > 0
+    ? Math.round((totalAqiDelta / safeBaseline) * 100)
+    : 0;
 
   // Compute percentage contributions to the total reduction
-  const effectiveTotal = Math.max(0.1, indRed + wasteRed + forestRed);
+  const effectiveTotal = Math.max(0.1, rawReduction);
   const indContribution = Math.round((indRed / effectiveTotal) * 100);
   const wasteContribution = Math.round((wasteRed / effectiveTotal) * 100);
   const forestContribution = Math.max(0, 100 - indContribution - wasteContribution);
 
-  // Annual health impact estimations based on Global Burden of Disease (GBD) linear concentration-response functions
-  // Approx ~1,200 premature deaths averted per 10 µg/m³ PM2.5 reduction per 10 million urban residents
   const estimatedPm25Reduction = totalAqiDelta * 0.55;
-  const prematureDeathsAverted = Math.round(estimatedPm25Reduction * 48 * (interventions.transparentGovernance ? 1.15 : 0.9));
-  const hospitalizationsAvoided = Math.round(prematureDeathsAverted * 6.8);
 
-  // Composite policy score (0 - 100)
-  const baseScore = 
-    (interventions.industrialScrubbers * 0.35) +
-    (interventions.zeroWasteBurning * 0.30) +
-    (interventions.urbanForestBuffer * 0.15) +
+  // Composite policy score (0 - 100), using normalized inputs
+  const baseScore =
+    (safeIndustrial * 0.35) +
+    (safeWaste * 0.30) +
+    (safeForest * 0.15) +
     (interventions.transparentGovernance ? 20 : 0);
-  const policyScore = Math.min(100, Math.round(baseScore));
+  const policyScore = Math.max(0, Math.min(100, Math.round(baseScore)));
 
   const interventionDetails: Record<keyof PolicyInterventions, InterventionImpact> = {
     industrialScrubbers: {
       id: 'industrialScrubbers',
       name: 'Industrial Scrubbers & Continuous CEMS Telemetry',
       category: 'Industrial',
-      currentSetting: interventions.industrialScrubbers,
+      currentSetting: safeIndustrial,
       absoluteAqiReduction: Math.round(indRed * 10) / 10,
       percentageContribution: indContribution,
-      emissionsCutTonsPerYear: Math.round(interventions.industrialScrubbers * 1420 * governanceMultiplier),
-      economicCoBenefitsCr: Math.round(indRed * 18.5),
       description: 'Mandatory wet scrubbers, baghouse fabric filters, and real-time Continuous Emission Monitoring Systems (CEMS) directly linked to public board portals.'
     },
     zeroWasteBurning: {
       id: 'zeroWasteBurning',
       name: 'Municipal Waste Segregation & Zero Open Burning',
       category: 'Municipal Waste',
-      currentSetting: interventions.zeroWasteBurning,
+      currentSetting: safeWaste,
       absoluteAqiReduction: Math.round(wasteRed * 10) / 10,
       percentageContribution: wasteContribution,
-      emissionsCutTonsPerYear: Math.round(interventions.zeroWasteBurning * 980 * governanceMultiplier),
-      economicCoBenefitsCr: Math.round(wasteRed * 14.2),
       description: 'Decentralized ward composting, biomethanation, and strict enforcement against leaf and municipal waste open smoldering under Solid Waste Management Rules 2016.'
     },
     urbanForestBuffer: {
       id: 'urbanForestBuffer',
       name: 'Urban Forest Buffer & High-Deposition Green Belts',
       category: 'Ecological Buffer',
-      currentSetting: interventions.urbanForestBuffer,
+      currentSetting: safeForest,
       absoluteAqiReduction: Math.round(forestRed * 10) / 10,
       percentageContribution: forestContribution,
-      emissionsCutTonsPerYear: Math.round(interventions.urbanForestBuffer * 340),
-      economicCoBenefitsCr: Math.round(forestRed * 8.0),
       description: 'Multi-tiered native Miyawaki afforestation buffers along arterial highways and industrial zones, maximizing foliar particulate dry deposition velocity.'
     },
     transparentGovernance: {
@@ -104,21 +129,19 @@ export function calculateSimulation(
       name: 'Corruption-Free Leadership & Public Audit Verification',
       category: 'Enforcement Integrity',
       currentSetting: interventions.transparentGovernance,
-      absoluteAqiReduction: Math.round((indRed + wasteRed + forestRed) * (interventions.transparentGovernance ? 0.45 : 0)),
+      absoluteAqiReduction: Math.round(rawReduction * (interventions.transparentGovernance ? 0.45 : 0)),
       percentageContribution: interventions.transparentGovernance ? 25 : 0,
-      emissionsCutTonsPerYear: interventions.transparentGovernance ? 12500 : 0,
-      economicCoBenefitsCr: interventions.transparentGovernance ? 420 : 0,
       description: interventions.transparentGovernance
         ? 'High Integrity: Automated random inspector rotation, unforgeable digital audit trails, whistleblower protection, and immediate public disclosure of non-compliant units.'
         : 'Weak / Compromised: Regulatory capture, selective non-prosecution, delayed notices, and undetected nocturnal industrial bypassing.'
     }
   };
 
-  const baselinePm25 = Math.round(baselineAqi * 0.52 * 10) / 10;
+  const baselinePm25 = Math.round(safeBaseline * 0.52 * 10) / 10;
   const projectedPm2_5 = Math.max(12, Math.round((baselinePm25 - estimatedPm25Reduction) * 10) / 10);
 
   return {
-    baselineAqi,
+    baselineAqi: safeBaseline,
     projectedAqi,
     aqiDelta: Math.round(totalAqiDelta),
     percentageReduction,
@@ -127,10 +150,9 @@ export function calculateSimulation(
     interventions: interventionDetails,
     baselinePm2_5: baselinePm25,
     projectedPm2_5,
-    annualPrematureDeathsAverted: prematureDeathsAverted,
-    annualHospitalizationsAvoided: hospitalizationsAvoided,
     governanceMultiplier,
-    scientificMethodologyNote: 'Calculated using source-apportionment coefficient modeling (TERI/IITK air inventory matrix) scaled by regulatory governance compliance vectors.'
+    scientificMethodologyNote: 'Illustrative Parametric Sectoral Apportionment Scenario (CPCB/TERI Source Archetypes). Outputs represent sensitivity explorations, not validated clinical health forecasts.',
+    isIllustrativeScenario: true
   };
 }
 
@@ -206,7 +228,7 @@ export function generatePolicyBrief(
   return {
     title: `City Environmental Policy Brief: ${cityName} airshed scenario`,
     cityContext: `Baseline AQI of ${result.baselineAqi} (${getAqiCategory(result.baselineAqi, 'NAQI')}) modeling systemic policy impacts across industrial, municipal, and governance levers.`,
-    selectedScenarioSummary: `Under the evaluated scenario (Policy Score: ${result.policyScore}/100), ambient AQI is projected to decrease by ${result.aqiDelta} points (${result.percentageReduction}% reduction), shifting the urban airshed toward ${result.projectedCategory}. This scenario averts an estimated ${result.annualPrematureDeathsAverted.toLocaleString()} premature respiratory deaths annually.`,
+    selectedScenarioSummary: `Under the evaluated scenario (Policy Score: ${result.policyScore}/100), ambient AQI is projected to decrease by ${result.aqiDelta} points (${result.percentageReduction}% relative scenario reduction), shifting the modeled urban airshed toward ${result.projectedCategory}.`,
     highestImpactIntervention: `${topIntervention.name} delivering ${topIntervention.absoluteAqiReduction} points of AQI reduction (${topIntervention.percentageContribution}% of total scenario gain).`,
     criticalEnforcementVulnerabilities: vulnerabilities,
     strategicPriorities90Days: priorities,

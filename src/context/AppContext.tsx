@@ -53,13 +53,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const currentPlan = useMemo(() => {
     if (!airData) return null;
     return generateDeterministicRoutine(userProfile, airData);
-  // planRefreshCount is intentional: forces re-generation when user clicks "Recalculate"
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // planRefreshCount is intentional: forces re-generation when user clicks "Recalculate"
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [airData, userProfile, planRefreshCount]);
 
   // Simulator state
   const [policyControls, setPolicyControls] = useState<PolicyInterventions>(DEFAULT_POLICY_INTERVENTIONS);
-  
+
   const simulationResult = useMemo(() => {
     const baseAqi = airData ? airData.aqi : 240;
     return calculateSimulation(baseAqi, policyControls);
@@ -77,12 +77,25 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Toasts
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
+  const toastTimersRef = React.useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
   const showToast = useCallback((message: string, type: ToastMessage['type'] = 'success') => {
     const id = Date.now().toString();
     setToasts(prev => [...prev, { id, type, message }]);
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));
+      toastTimersRef.current.delete(id);
     }, 4000);
+    toastTimersRef.current.set(id, timer);
+  }, []);
+
+  // Cleanup all toast timers on unmount
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      timers.forEach(timer => clearTimeout(timer));
+      timers.clear();
+    };
   }, []);
 
   const removeToast = useCallback((id: string) => {
@@ -99,11 +112,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     try {
       const data = await fetchLiveAirQuality(city);
       setAirData(data);
-      // Update civic form city
       setCivicFormData(prev => ({
         ...prev,
         city: city.name,
       }));
+      return data;
     } finally {
       setIsLoadingAirData(false);
     }
@@ -145,8 +158,26 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, [showToast]);
 
   const refreshAirData = async () => {
-    await loadCityData(selectedCity);
-    showToast(`Refreshed live monitoring sensors for ${selectedCity.name}.`, 'success');
+    try {
+      const data = await loadCityData(selectedCity);
+
+      if (data.isSimulatedFallback) {
+        showToast(
+          `Live sensors unavailable for ${selectedCity.name}. Showing illustrative baseline.`,
+          'warning'
+        );
+      } else {
+        showToast(
+          `Refreshed live monitoring sensors for ${selectedCity.name}.`,
+          'success'
+        );
+      }
+    } catch {
+      showToast(
+        `Unable to refresh air-quality data for ${selectedCity.name}.`,
+        'error'
+      );
+    }
   };
 
   return (

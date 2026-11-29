@@ -33,6 +33,8 @@ describe('cities and baseline data verification', () => {
       expect(fallback.pollutants.no2).toBeDefined();
       expect(fallback.pollutants.co).toBeDefined();
       expect(fallback.isSimulatedFallback).toBe(true);
+      expect(fallback.dataSource).toContain('Illustrative Urban Baseline');
+      expect(fallback.dataSource).not.toContain('Station Synced');
       expect(fallback.hourlyForecast).toHaveLength(24);
     });
   });

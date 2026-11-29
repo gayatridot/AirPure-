@@ -36,6 +36,29 @@ describe('airQualityApi - Live Atmospheric Telemetry & Resilient Fallback', () =
 
     expect(result).toBeDefined();
     expect(result.isSimulatedFallback).toBe(true);
+    expect(result.dataSource).toContain('Illustrative Urban Baseline');
+    expect(result.dataSource).not.toContain('Station Synced');
+  });
+
+  it('triggers fallback when API returns payload with missing PM2.5 or PM10', async () => {
+    const invalidAqResponse = {
+      current: {
+        // missing pm2_5 and pm10
+        nitrogen_dioxide: 25,
+      },
+      hourly: { time: [] },
+    };
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => invalidAqResponse,
+    });
+
+    const result = await fetchLiveAirQuality(DEFAULT_CITY);
+
+    expect(result).toBeDefined();
+    expect(result.isSimulatedFallback).toBe(true);
   });
 
   it('parses live Open-Meteo payload correctly when API returns valid data', async () => {
@@ -96,5 +119,25 @@ describe('airQualityApi - Live Atmospheric Telemetry & Resilient Fallback', () =
     expect(fallback.pollutants.pm2_5.unit).toBe('µg/m³');
     expect(fallback.pollutants.co.unit).toBe('mg/m³');
     expect(fallback.hourlyForecast).toHaveLength(24);
+  });
+
+  it('buildFallbackAirQuality hourly timestamps are all valid numbers', () => {
+    const fallback = buildFallbackAirQuality(DEFAULT_CITY);
+    for (const point of fallback.hourlyForecast) {
+      expect(Number.isFinite(point.timestamp)).toBe(true);
+      expect(point.timestamp).toBeGreaterThan(0);
+      expect(point.time).toMatch(/^\d{2}:00$/);
+      expect(point.aqi).toBeGreaterThanOrEqual(25);
+      expect(point.aqi).toBeLessThanOrEqual(500);
+    }
+  });
+
+  it('buildFallbackAirQuality marks data as simulated with correct source label', () => {
+    const fallback = buildFallbackAirQuality(DEFAULT_CITY);
+    expect(fallback.isSimulatedFallback).toBe(true);
+    expect(fallback.dataSource).toContain('Illustrative');
+    expect(fallback.dataSource).toContain('Simulated');
+    expect(fallback.dataSource).not.toContain('CPCB');
+    expect(fallback.dataSource).not.toContain('Station Synced');
   });
 });

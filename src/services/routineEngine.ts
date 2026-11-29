@@ -24,7 +24,7 @@ export function generateDeterministicRoutine(
   if (profile.householdType === 'family_kids') {
     if (isPoor || isSevere) {
       morningTitle = 'School Commute Exposure Defense & Sealed Indoor Play';
-      morningSummary = 'Thermal ground inversion traps fine particulates at breathing height during early hours. Restrict outdoor morning physical education (PE) classes.';
+      morningSummary = 'Heuristic guidance: Early morning atmospheric conditions and thermal inversion tendencies frequently limit particulate dispersion near breathing height. Restrict outdoor morning physical education (PE) classes.';
       morningActions.push('Ensure children wear pediatric-sized N95 masks during open-air auto/bus commutes.');
       morningActions.push('Advise school administration to shift morning assemblies from courtyard to ventilated auditoriums.');
       morningActions.push('Keep residential bedroom windows sealed shut until midday sun establishes convective dispersion.');
@@ -39,7 +39,7 @@ export function generateDeterministicRoutine(
   } else if (profile.householdType === 'elderly_respiratory') {
     if (isModerate || isPoor || isSevere) {
       morningTitle = 'Suspend Outdoor Morning Walks; Switch to Indoor Mobility';
-      morningSummary = 'Cold morning air combined with elevated PM2.5 triggers bronchial constriction and spikes systolic blood pressure in cardiovascular patients.';
+      morningSummary = 'Heuristic guidance: Cool morning air combined with elevated ambient PM2.5 can aggravate pre-existing bronchial and cardiovascular sensitivity.';
       morningActions.push('Substitute park walks with indoor balcony stretching or hallway walking between 6:00 AM – 9:00 AM.');
       morningActions.push('Keep emergency bronchodilator / inhaler within reach before any physical movement.');
       morningActions.push('Maintain clean room HEPA purifier on medium flow mode.');
@@ -53,7 +53,7 @@ export function generateDeterministicRoutine(
   } else if (profile.householdType === 'daily_commuter') {
     if (profile.transportMode === 'two_wheeler') {
       morningTitle = 'Commute Protection Protocol: Sealed Respirator & Eye Shield';
-      morningSummary = `Riding behind diesel exhaust plumes exposes riders to peak NO2 (${airData.pollutants.no2?.value.toFixed(0)} µg/m³) and direct black carbon.`;
+      morningSummary = `Riding behind vehicular exhaust exposes riders to elevated road-level gases and particulate friction.`;
       morningActions.push('Don a snug-fitting N95/FFP2 respirator before strapping helmet. Simple cloth masks filter under 15% of ultrafine particulates.');
       morningActions.push('Keep helmet visor closed to shield cornea from acidic sulfate and fly ash dust.');
       morningPriority = 'Essential';
@@ -84,7 +84,7 @@ export function generateDeterministicRoutine(
     title: morningTitle,
     summary: morningSummary,
     actions: morningActions,
-    dataBasis: `Morning Inversion Layer | Current PM2.5: ${pm25.toFixed(1)} µg/m³ | Temperature: ${airData.weather.temperature}°C`,
+    dataBasis: `Heuristic Diurnal Window | Measured PM2.5: ${pm25.toFixed(1)} µg/m³ | Temperature: ${airData.weather.temperature}°C`,
     priority: morningPriority,
     indoorOutdoor: profile.householdType === 'daily_commuter' ? 'Outdoor' : 'Indoor',
     icon: 'Sun'
@@ -105,7 +105,7 @@ export function generateDeterministicRoutine(
     afternoonPriority = 'Cautionary';
   } else if (isPoor) {
     afternoonTitle = 'Optimal Solar Convective Ventilation Window';
-    afternoonSummary = 'Maximum diurnal boundary layer height occurs now, dropping ground-level particulate concentration to the 24-hour low.';
+    afternoonSummary = 'Heuristic guidance: Solar heating typically enhances vertical atmospheric mixing during midday, often resulting in comparatively lower ground-level particulate concentrations.';
     afternoonActions.push('Open windows for 30–45 minutes between 12:30 PM and 3:30 PM to refresh indoor air.');
     afternoonActions.push('Schedule any necessary outdoor neighborhood walks or errands during this window.');
     afternoonPriority = 'Recommended';
@@ -131,7 +131,7 @@ export function generateDeterministicRoutine(
     title: afternoonTitle,
     summary: afternoonSummary,
     actions: afternoonActions,
-    dataBasis: `Solar Convective Peak | Lowest Diurnal Particulate Index | Wind: ${airData.weather.windSpeed} km/h`,
+    dataBasis: `Midday Convective Tendency | Measured Wind: ${airData.weather.windSpeed} km/h | AQI: ${aqi}`,
     priority: afternoonPriority,
     indoorOutdoor: 'Both',
     icon: 'CloudSun'
@@ -145,7 +145,7 @@ export function generateDeterministicRoutine(
 
   if (isPoor || isSevere) {
     eveningTitle = 'Nocturnal Sealing Protocol & Clean Sleeping Sanctuary';
-    eveningSummary = 'As surface temperatures fall at sunset, atmospheric boundary layer collapses, trapping evening traffic fumes and biomass emissions near the ground.';
+    eveningSummary = 'Heuristic guidance: Decreasing evening temperatures and sunset cooling typically reduce vertical atmospheric mixing, while evening commute traffic can cause particulate build-up near the ground.';
     eveningActions.push('Seal all exterior doors and windows firmly before 6:00 PM.');
     eveningActions.push('Operate bedroom purifier in low/sleep mode 30 minutes before bedtime.');
     eveningActions.push('Strictly avoid incense (agarbatti), dhoop, mosquito coils, or unvented flame burners in bedrooms.');
@@ -168,7 +168,7 @@ export function generateDeterministicRoutine(
     title: eveningTitle,
     summary: eveningSummary,
     actions: eveningActions,
-    dataBasis: `Boundary Layer Collapse & Evening Commute Peak | Dominant: ${dominant.toUpperCase()}`,
+    dataBasis: `Evening Cooling & Commute Window | Dominant Pollutant: ${dominant.toUpperCase()}`,
     priority: eveningPriority,
     indoorOutdoor: 'Indoor',
     icon: 'Moon'

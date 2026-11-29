@@ -75,6 +75,11 @@ export const HeroAqiPanel: React.FC = () => {
               <span className="font-semibold text-white">{selectedCity.name}</span>
               <span className="text-white/50 text-[11px] hidden sm:inline">({selectedCity.cpcbStation})</span>
             </div>
+            {airData.isSimulatedFallback && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                Offline Baseline
+              </span>
+            )}
           </div>
 
           {/* Methodology Toggle & Freshness */}
@@ -106,10 +111,18 @@ export const HeroAqiPanel: React.FC = () => {
 
             <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-white/60">
               <Clock className="w-3.5 h-3.5" />
-              <span>Synced {airData.lastUpdated}</span>
+              <span>{airData.isSimulatedFallback ? 'Baseline Loaded' : 'Synced'} {airData.lastUpdated}</span>
             </div>
           </div>
         </div>
+
+        {/* Fallback Notice Banner */}
+        {airData.isSimulatedFallback && (
+          <div className="px-3.5 py-2 rounded-xl bg-amber-950/40 border border-amber-400/30 text-amber-200 text-xs flex items-center justify-between gap-2">
+            <span>Illustrative Baseline Scenario: External sensor feed unreachable; displaying calibrated historical profile.</span>
+            <span className="font-mono text-[10px] uppercase text-amber-300/80 shrink-0">Simulated Profile</span>
+          </div>
+        )}
 
         {/* Central Display: Big AQI Number + Dominant Pollutant + Key Pollutants */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

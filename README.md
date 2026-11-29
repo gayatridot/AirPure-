@@ -79,7 +79,7 @@ AirPure provides an environmental overview designed to help users understand loc
 
 **Key features:**
 
-- Searchable urban locations across India using geocoding.
+- Curated support across 8 major Indian urban airsheds (Delhi NCR, Mumbai, Nashik, Bengaluru, Pune, Hyderabad, Kolkata, Chennai) with mapped station coordinates.
 - Live or API-retrieved environmental data where available.
 - Indian National AQI and US AQI interpretations where supported.
 - Dominant pollutant identification.
@@ -447,7 +447,7 @@ The implementation follows modular development principles to reduce coupling and
 | Vite | Development server and production build |
 | Tailwind CSS | Responsive UI styling |
 | Lucide React | Icons and interface elements |
-| Open-Meteo | Geocoding, air quality and supported weather data |
+| Open-Meteo | Air quality and supported weather data |
 | Gemini API | Optional AI-assisted text generation |
 | Vitest | Unit and logic testing |
 | React Testing Library | UI component testing |
@@ -464,8 +464,7 @@ AirPure uses external environmental information and documented scientific or reg
 
 | Source | Purpose |
 |---|---|
-| Open-Meteo Geocoding API | Search locations and obtain geographical coordinates. |
-| Open-Meteo Air Quality API | Retrieve supported air quality data. |
+| Open-Meteo Air Quality API | Retrieve supported atmospheric air quality data for mapped coordinates. |
 | Open-Meteo Weather API or configured weather service | Retrieve supported weather information. |
 | Gemini API | Optional AI-assisted text generation. |
 
@@ -584,11 +583,11 @@ AirPure includes testing and verification for critical application logic and use
 | Verification | Result |
 |---|---|
 | Vitest Test Suites | 9 |
-| Tests Passed | 37/37 |
+| Tests Passed | 43/43 |
 | Oxlint | 0 errors, 0 warnings across 59 files |
 | TypeScript & Production Build | Completed successfully (`tsc -b && vite build`) |
-| Build Output | `dist/` created (index.html, JS: 120.6 kB gzip, CSS: 7.03 kB gzip) |
-| Production Build Time | ~5.9 seconds |
+| Build Output | `dist/` created (index.html, JS: 120.8 kB gzip, CSS: 7.11 kB gzip) |
+| Production Build Time | ~7.0 seconds |
 
 <sub>These results describe the reported verification run. Re-run the tests, linter and build against the final submission commit to confirm that the results remain valid.</sub>
 

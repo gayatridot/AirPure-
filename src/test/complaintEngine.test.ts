@@ -26,12 +26,13 @@ describe('complaintEngine - Civic & Legal Document Drafting', () => {
     expect(sanitizeInput('Normal Text Without Tags')).toBe('Normal Text Without Tags');
   });
 
-  it('generates a formal complaint citing Air Act 1981', () => {
+  it('generates a formal complaint citing Air Act 1981 and BNSS 2023', () => {
     const letter = generateFormalComplaint(mockFormData);
 
     expect(letter.referenceNumber).toContain('AP-CIVIC');
     expect(letter.subject).toContain('FORMAL COMPLAINT');
     expect(letter.legalStatutesCited.some(s => s.includes('Air (Prevention and Control of Pollution) Act'))).toBe(true);
+    expect(letter.legalStatutesCited.some(s => s.includes('Bharatiya Nagarik Suraksha Sanhita, 2023'))).toBe(true);
     expect(letter.recipientAuthority).toContain('State Pollution Control Board');
     expect(letter.signatoryPlaceholder).toContain('Dev Sharma');
     expect(letter.signatoryPlaceholder).toContain('dev@example.com');

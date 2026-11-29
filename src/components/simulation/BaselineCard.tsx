@@ -9,7 +9,7 @@ export const BaselineCard: React.FC = () => {
   if (!simulationResult) return null;
 
   const baselineCategory = getAqiCategory(simulationResult.baselineAqi, 'NAQI');
-  const projBadge = getCategoryBadgeClasses(simulationResult.projectedCategory as any);
+  const projBadge = getCategoryBadgeClasses(simulationResult.projectedCategory);
 
   return (
     <div className="rounded-3xl bg-forest-deep text-white shadow-hero border border-forest-surface p-6 sm:p-8 transition-all">
@@ -22,7 +22,7 @@ export const BaselineCard: React.FC = () => {
             {selectedCity.name} Urban Airshed Model
           </h3>
           <p className="text-xs text-white/70 mt-0.5">
-            Individual behavior shields the individual; systemic policy decarbonizes the city.
+            Illustrative policy sensitivity simulation: explore the systemic impact of regulatory enforcement and anti-corruption integrity.
           </p>
         </div>
 
@@ -42,7 +42,7 @@ export const BaselineCard: React.FC = () => {
           <div className="flex items-center justify-between text-xs text-white/60 mb-1">
             <span className="uppercase font-bold tracking-wider">Current Baseline</span>
             <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white/10 text-white">
-              Real Measured
+              Baseline Airshed
             </span>
           </div>
           <div className="flex items-baseline gap-2">
@@ -67,16 +67,16 @@ export const BaselineCard: React.FC = () => {
             -{simulationResult.aqiDelta} AQI Points
           </div>
           <span className="text-xs text-white/70 font-semibold">
-            ({simulationResult.percentageReduction}% Pollution Reduction)
+            ({simulationResult.percentageReduction}% Modeled Reduction)
           </span>
         </div>
 
         {/* Projected Policy Scenario */}
         <div className="p-4 rounded-2xl bg-mint-soft/10 border border-mint-accent/30">
           <div className="flex items-center justify-between text-xs text-mint-accent mb-1">
-            <span className="uppercase font-bold tracking-wider">Projected Policy Scenario</span>
+            <span className="uppercase font-bold tracking-wider">Illustrative Scenario (Modeled)</span>
             <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-mint-accent text-forest-deep">
-              Simulated Output
+              Scenario Output
             </span>
           </div>
           <div className="flex items-baseline gap-2">

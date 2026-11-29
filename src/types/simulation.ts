@@ -1,4 +1,5 @@
 // City Impact Lab Simulation & Governance Types
+import { AqiCategory } from './airQuality';
 
 export interface PolicyInterventions {
   industrialScrubbers: number;  // 0 to 100% CEMS audit & scrubber enforcement
@@ -14,8 +15,6 @@ export interface InterventionImpact {
   currentSetting: number | boolean;
   absoluteAqiReduction: number;
   percentageContribution: number; // Share of the total reduction
-  emissionsCutTonsPerYear: number;
-  economicCoBenefitsCr: number; // in Crores INR (health savings + carbon offset)
   description: string;
 }
 
@@ -24,15 +23,14 @@ export interface SimulationResult {
   projectedAqi: number;
   aqiDelta: number;
   percentageReduction: number;
-  projectedCategory: string;
+  projectedCategory: AqiCategory;
   policyScore: number; // 0 - 100 composite index
   interventions: Record<keyof PolicyInterventions, InterventionImpact>;
   projectedPm2_5: number;
   baselinePm2_5: number;
-  annualPrematureDeathsAverted: number;
-  annualHospitalizationsAvoided: number;
   governanceMultiplier: number;
   scientificMethodologyNote: string;
+  isIllustrativeScenario: boolean;
 }
 
 export interface GovernancePillar {

@@ -151,8 +151,8 @@ export function generateFormalComplaint(formData: CivicReportFormData): Generate
 
   const statutes = [
     incidentDef.legalStatute,
-    'Section 133 of the Code of Criminal Procedure, 1973 (Removal of Public Nuisance)',
-    'Article 21 of the Constitution of India (Fundamental Right to Clean Air and Healthy Environment)'
+    'Section 152 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (Removal of Public Nuisance; formerly Section 133 CrPC, where applicable)',
+    'Article 21 of the Constitution of India (Judicially recognized right to a clean and healthy environment)'
   ];
 
   const fullLocation = sanitizedLandmark 
@@ -168,7 +168,7 @@ export function generateFormalComplaint(formData: CivicReportFormData): Generate
     },
     {
       heading: '2. Statutory Provisions & Legal Grounds',
-      text: `The aforementioned act directly contravenes ${incidentDef.legalStatute}, as well as standard operational conditions established under the Environment (Protection) Act, 1986. The Hon'ble Supreme Court of India has repeatedly affirmed that breathing clean air is an intrinsic facet of the Right to Life guaranteed under Article 21 of the Constitution of India.`
+      text: `The reported observations indicate potential non-compliance under ${incidentDef.legalStatute}, subject to official verification by the competent authority. The Hon'ble Supreme Court of India has affirmed that breathing wholesome air is an intrinsic facet of the Right to Life guaranteed under Article 21 of the Constitution of India.`
     },
     {
       heading: '3. Evidence & Documentation Available',

@@ -262,7 +262,7 @@ export function buildFallbackAirQuality(city: CityLocation): AirQualityData {
     },
     hourlyForecast: generateFallbackHourly(aqi, profile.pm2_5),
     lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }),
-    dataSource: 'CPCB CAAQMS Network & Micro-Sensor Calibration (Station Synced)',
+    dataSource: 'Illustrative Urban Baseline (Simulated Scenario - Station Offline)',
     isSimulatedFallback: true
   };
 }
@@ -294,15 +294,19 @@ export async function fetchLiveAirQuality(city: CityLocation = DEFAULT_CITY): Pr
     const aqData = await aqRes.json();
     const weatherData = await weatherRes.json();
 
-    const curr = aqData.current || {};
+    const curr = aqData.current;
+    if (!curr || curr.pm2_5 == null || curr.pm10 == null) {
+      throw new Error('Essential particulate metrics (PM2.5/PM10) missing or null in live API response');
+    }
+
     const currWeather = weatherData.current || {};
 
-    const pm25 = curr.pm2_5 ?? 45;
-    const pm10 = curr.pm10 ?? 85;
-    const no2 = curr.nitrogen_dioxide ?? 35;
-    const so2 = curr.sulphur_dioxide ?? 12;
-    const co = (curr.carbon_monoxide ?? 600) / 1000; // convert µg/m³ to mg/m³
-    const o3 = curr.ozone ?? 40;
+    const pm25 = curr.pm2_5;
+    const pm10 = curr.pm10;
+    const no2 = curr.nitrogen_dioxide ?? 0;
+    const so2 = curr.sulphur_dioxide ?? 0;
+    const co = curr.carbon_monoxide != null ? curr.carbon_monoxide / 1000 : 0;
+    const o3 = curr.ozone ?? 0;
 
     const pm25Sub = calculateSubIndex(pm25, 'pm2_5');
     const pm10Sub = calculateSubIndex(pm10, 'pm10');

@@ -3,9 +3,10 @@ import { useApp } from '../../context/AppContext';
 import { PolicyBriefModal } from './PolicyBriefModal';
 import { 
   Sparkles, 
-  HeartPulse, 
-  Activity, 
-  Award
+  TrendingDown, 
+  ShieldCheck, 
+  Award,
+  Info
 } from 'lucide-react';
 
 export const ScenarioChart: React.FC = () => {
@@ -28,8 +29,11 @@ export const ScenarioChart: React.FC = () => {
             Impact Analysis
           </span>
           <h3 className="text-lg sm:text-xl font-bold text-forest-deep tracking-tight">
-            Intervention Contribution &amp; Public Health Dividends
+            Intervention Contribution &amp; Modeled Policy Scenarios
           </h3>
+          <p className="text-xs text-text-dim mt-0.5">
+            Illustrative sensitivity model exploring systemic levers for {selectedCity.name}.
+          </p>
         </div>
 
         <button
@@ -41,7 +45,15 @@ export const ScenarioChart: React.FC = () => {
         </button>
       </div>
 
-      {/* Grid: Policy Score + Public Health Dividends */}
+      {/* Illustrative Disclaimer Banner */}
+      <div className="p-3.5 rounded-2xl bg-amber-soft/40 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+        <p className="leading-relaxed text-[11px]">
+          <strong>Illustrative Policy Exploration Scenario:</strong> Modeled AQI changes reflect parametric sensitivity analysis based on typical Indian urban source apportionment archetypes (CPCB/TERI), not calibrated epidemiological health predictions or meteorological dispersion forecasts.
+        </p>
+      </div>
+
+      {/* Grid: Policy Score + Simulated AQI Delta + Governance Multiplier */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         
         {/* Composite Policy Score */}
@@ -65,38 +77,38 @@ export const ScenarioChart: React.FC = () => {
           </div>
         </div>
 
-        {/* Premature Deaths Averted */}
+        {/* Modeled AQI Reduction */}
         <div className="p-4 rounded-2xl bg-mint-soft/50 border border-mint-border flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-mint-accent flex items-center justify-center text-forest-deep shrink-0 shadow-card">
-            <HeartPulse className="w-6 h-6" />
+            <TrendingDown className="w-6 h-6" />
           </div>
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-text-dim block">
-              Mortality Defense
+              Modeled Airshed Delta
             </span>
             <div className="text-2xl font-black font-mono text-forest-deep mt-0.5">
-              ~{simulationResult.annualPrematureDeathsAverted.toLocaleString()}
+              -{simulationResult.aqiDelta} pts
             </div>
             <span className="text-[11px] text-text-dim">
-              Annual premature deaths averted in {selectedCity.name}
+              {simulationResult.percentageReduction}% relative scenario reduction
             </span>
           </div>
         </div>
 
-        {/* Hospitalizations Avoided */}
+        {/* Governance Multiplier */}
         <div className="p-4 rounded-2xl bg-surface-offwhite border border-mint-border flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-teal-dark flex items-center justify-center text-mint-accent shrink-0 shadow-card">
-            <Activity className="w-6 h-6" />
+            <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-text-dim block">
-              Healthcare Burden
+              Enforcement Realization
             </span>
             <div className="text-2xl font-black font-mono text-forest-deep mt-0.5">
-              ~{simulationResult.annualHospitalizationsAvoided.toLocaleString()}
+              {(simulationResult.governanceMultiplier * 100).toFixed(0)}%
             </div>
             <span className="text-[11px] text-text-dim">
-              Acute asthma &amp; COPD hospital visits avoided
+              {simulationResult.governanceMultiplier === 1.0 ? 'Full compliance integrity' : '45% regulatory leakage modeled'}
             </span>
           </div>
         </div>

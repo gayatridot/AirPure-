@@ -8,22 +8,22 @@ export type IncidentCategory =
   | 'vehicular_pollution'
   | 'other';
 
-export interface IncidentTypeDefinition {
-  id: IncidentCategory;
-  title: string;
-  shortDesc: string;
-  icon: string;
-  defaultAuthority: string;
-  legalStatute: string;
-  suggestedAction: string;
-}
-
 export type AuthorityType =
   | 'SPCB'            // State Pollution Control Board (e.g. DPCC, MPCB, KSPCB)
   | 'CPCB'            // Central Pollution Control Board
   | 'MUNICIPAL'       // Municipal Corporation (MCD, BMC, NMC, BBMP)
   | 'FOREST_DEPT'     // Tree Officer / Forest Department
   | 'TRAFFIC_POLICE'; // Traffic & Transport Department
+
+export interface IncidentTypeDefinition {
+  id: IncidentCategory;
+  title: string;
+  shortDesc: string;
+  icon: string;
+  defaultAuthority: AuthorityType;
+  legalStatute: string;
+  suggestedAction: string;
+}
 
 export type RequestType =
   | 'URGENT_INSPECTION'

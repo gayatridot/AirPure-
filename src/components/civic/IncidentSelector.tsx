@@ -12,7 +12,7 @@ export const IncidentSelector: React.FC = () => {
     setCivicFormData(prev => ({
       ...prev,
       incidentType: category,
-      authority: (def?.defaultAuthority as any) || prev.authority,
+      authority: def?.defaultAuthority ?? prev.authority,
     }));
   };
 
